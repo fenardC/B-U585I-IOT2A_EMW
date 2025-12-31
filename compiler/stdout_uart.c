@@ -17,7 +17,7 @@
   ******************************************************************************
   */
 #include "stdio_uart.h"
-#include "usart.h"
+#include "usart1.h"
 /* #include "stm32u5xx_hal_uart.h" */
 
 int InitializeStdoutWithUart(void)

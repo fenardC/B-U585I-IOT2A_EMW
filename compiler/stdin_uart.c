@@ -17,16 +17,18 @@
   ******************************************************************************
   */
 #include "stdio_uart.h"
-#include "usart.h"
-/* #include "stm32u5xx_hal_uart.h" */
 #include <stdint.h>
 #include <string.h>
+#include "usart1.h"
+/* #include "stm32u5xx_hal_uart.h" */
 
 static char UartBuffer[0x40];
 static volatile uint32_t UartBufferReadIdx = 0;
 static volatile uint32_t UartBufferWriteIdx = 0;
 
 static inline char CharFromUartBuffer(void);
+static void StdinUartRxComplete(UART_HandleTypeDef *uartPtr);
+static void UartErrorCallback(UART_HandleTypeDef *uartPtr);
 
 int InitializeStdinWithUart(void)
 {
@@ -34,6 +36,12 @@ int InitializeStdinWithUart(void)
   UartBufferWriteIdx = 0;
   UartBufferReadIdx = 0;
 
+  (void) HAL_UART_RegisterCallback(&hUart1,
+                                   HAL_UART_ERROR_CB_ID,
+                                   UartErrorCallback);
+  (void) HAL_UART_RegisterCallback(&hUart1,
+                                   HAL_UART_RX_COMPLETE_CB_ID,
+                                   StdinUartRxComplete);
   (void) HAL_UART_Receive_IT(&hUart1, (uint8_t *)&UartBuffer[0], 1U);
   return 0;
 }
@@ -66,11 +74,16 @@ static inline char CharFromUartBuffer(void)
   return ch;
 }
 
-void HAL_UART_RxCpltCallback(UART_HandleTypeDef *uartPtr)
+static void StdinUartRxComplete(UART_HandleTypeDef *uartPtr)
 {
-  if (uartPtr == &hUart1) {
-    UartBufferWriteIdx++;
-    UartBufferWriteIdx &= 0x0000003F;
-    (void) HAL_UART_Receive_IT(uartPtr, (uint8_t *)&UartBuffer[UartBufferWriteIdx], 1);
+  UartBufferWriteIdx++;
+  UartBufferWriteIdx &= 0x0000003F;
+  (void) HAL_UART_Receive_IT(uartPtr, (uint8_t *)&UartBuffer[UartBufferWriteIdx], 1U);
+}
+
+static void UartErrorCallback(UART_HandleTypeDef *uartPtr)
+{
+  if ((uartPtr->RxState == HAL_UART_STATE_READY)
+      && (HAL_UART_Receive_IT(uartPtr, (uint8_t *)&UartBuffer[UartBufferWriteIdx], 1U) != HAL_OK)) {
   }
 }

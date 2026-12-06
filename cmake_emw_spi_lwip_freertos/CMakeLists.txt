@@ -68,6 +68,7 @@ add_executable(${PROJECT_NAME}
   ${APPLICATION_CORE_SRC_PATH}/usart3.c
   ${APPLICATION_CORE_SRC_PATH}/usart3_msp.c
   ${APPLICATION_CORE_SRC_PATH}/wifi_emw.cpp
+  ${APPLICATION_LWIP_SRC_PATH}/AppConsoleDownload.cpp
   ${APPLICATION_LWIP_SRC_PATH}/AppConsoleEcho.cpp
   ${APPLICATION_LWIP_SRC_PATH}/AppTcpSocket.cpp
   ${APPLICATION_LWIP_SRC_PATH}/AppConsolePing.cpp

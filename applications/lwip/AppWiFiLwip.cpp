@@ -17,6 +17,7 @@
   ******************************************************************************
   */
 #include "AppWiFiLwip.hpp"
+#include "AppConsoleDownload.hpp"
 #include "AppConsoleEcho.hpp"
 #include "AppConsoleIperf.hpp"
 #include "AppConsolePing.hpp"
@@ -144,17 +145,19 @@ extern "C" {
 
       STD_PRINTF("\n Wi-Fi connection\n");
       the_application.connectToAp(ssid, psk);
-    }
-    {
-      class AppConsoleEcho echo;
-      class AppConsoleIperf iperf(the_application.lwipNetifStation);
-      class AppConsolePing ping(the_application.lwipNetifStation);
-      class AppConsoleScan scan;
-      class AppConsoleStats stats;
-      class Cmd *cmds[] = {&echo, &iperf, &ping, &scan, &stats, nullptr};
-      class Console the_console("app>", cmds);
 
-      the_console.run();
+      {
+        class AppConsoleEcho echo;
+        class AppConsoleDownload http;
+        class AppConsoleIperf iperf(the_application.lwipNetifStation);
+        class AppConsolePing ping(the_application.lwipNetifStation);
+        class AppConsoleScan scan;
+        class AppConsoleStats stats;
+        class Cmd *cmds[] = {&echo, &http, &iperf, &ping, &scan, &stats, nullptr};
+        class Console the_console("app>", cmds);
+
+        the_console.run();
+      }
     }
 
     STD_PRINTF("\nWi-Fi network interface un-initialization (STATION)\n");

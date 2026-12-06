@@ -1,0 +1,12 @@
+{
+	"folders": [
+		{
+			"path": ".."
+		}
+	],
+	"settings": {
+		"stm32cube-ide-clangd.path": "cube",
+		"cppcheck-official.minSeverity": "info",
+		"cppcheck-official.arguments": "--project=${workspaceFolder}/cmake_emw_uart_freertos/build/compile_commands.json --enable=all --std=c++20 -D__GNUC__ -DCOMPILATION_WITH_EMW -DCOMPILATION_WITH_FREERTOS -DCOMPILATION_WITH_UART -I${workspaceFolder}/drivers/cmsis/device/st/stm32u5xx/include -I${workspaceFolder}/B-U585I-IOT2A/inc -I${workspaceFolder}/drivers/emw -I${env:LOCALAPPDATA}/stm32cube/bundles/gnu-tools-for-stm32/15.3.1+st.1/arm-none-eabi/include/c++/15.3.1 -I${env:LOCALAPPDATA}/stm32cube/bundles/gnu-tools-for-stm32/15.3.1+st.1/arm-none-eabi/include/c++/15.3.1/arm-none-eabi -I${env:LOCALAPPDATA}/stm32cube/bundles/gnu-tools-for-stm32/15.3.1+st.1/arm-none-eabi/include/c++/15.3.1/backward -I${env:LOCALAPPDATA}/stm32cube/bundles/gnu-tools-for-stm32/15.3.1+st.1/lib/gcc/arm-none-eabi/15.3.1/include -I${env:LOCALAPPDATA}/stm32cube/bundles/gnu-tools-for-stm32/15.3.1+st.1/lib/gcc/arm-none-eabi/15.3.1/include-fixed -I${env:LOCALAPPDATA}/stm32cube/bundles/gnu-tools-for-stm32/15.3.1+st.1/arm-none-eabi/include"
+	}
+}

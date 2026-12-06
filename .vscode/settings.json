@@ -1,0 +1,36 @@
+{
+    "cmake.sourceDirectory": "${workspaceFolder}/cmake_emw_uart_freertos",
+    "cmake.cmakePath": "${env:LOCALAPPDATA}/stm32cube/bundles/cmake/4.4.3+st.1/bin/cmake.exe",
+    "cmake.generator": "Ninja",
+    "cmake.buildDirectory": "${workspaceFolder}/cmake_emw_uart_freertos/build",
+    "cmake.configureArgs": [
+        "-DCMAKE_MAKE_PROGRAM=${env:LOCALAPPDATA}/stm32cube/bundles/ninja/1.13.2+st.1/bin/ninja.exe"
+    ],
+    "cmake.configureEnvironment": {
+        "ARM_GCC_PATH": "${env:LOCALAPPDATA}/stm32cube/bundles/gnu-tools-for-stm32/15.3.1+st.1/bin"
+    },
+    "cppcheck-official.minSeverity": "info",
+    "cppcheck-official.arguments": [
+        "--project=${workspaceFolder}/cmake_emw_uart_freertos/build/compile_commands.json",
+        "--enable=all",
+        "--std=c++20",
+        "-DCOMPILATION_WITH_EMW",
+        "-DCOMPILATION_WITH_FREERTOS",
+        "-DCOMPILATION_WITH_UART",
+        "-I${workspaceFolder}/applications/emw",
+        "-I${workspaceFolder}/drivers/cmsis/device/st/stm32u5xx/include",
+        "-I${workspaceFolder}/drivers/cmsis/include",
+        "-I${workspaceFolder}/drivers/stm32u5xx_hal_driver/inc",
+        "-I${workspaceFolder}/B-U585I-IOT2A/inc",
+        "-I${workspaceFolder}/compiler",
+        "-I${workspaceFolder}/drivers/emw",
+        "-I${workspaceFolder}/middlewares/freertos/source/include",
+        "-I${workspaceFolder}/middlewares/freertos/source/portable/GCC/ARM_CM33_NTZ/non_secure",
+        "-I${env:LOCALAPPDATA}/stm32cube/bundles/gnu-tools-for-stm32/15.3.1+st.1/arm-none-eabi/include/c++/15.3.1",
+        "-I${env:LOCALAPPDATA}/stm32cube/bundles/gnu-tools-for-stm32/15.3.1+st.1/arm-none-eabi/include/c++/15.3.1/arm-none-eabi",
+        "-I${env:LOCALAPPDATA}/stm32cube/bundles/gnu-tools-for-stm32/15.3.1+st.1/arm-none-eabi/include/c++/15.3.1/backward",
+        "-I${env:LOCALAPPDATA}/stm32cube/bundles/gnu-tools-for-stm32/15.3.1+st.1/lib/gcc/arm-none-eabi/15.3.1/include",
+        "-I${env:LOCALAPPDATA}/stm32cube/bundles/gnu-tools-for-stm32/15.3.1+st.1/lib/gcc/arm-none-eabi/15.3.1/include-fixed",
+        "-I${env:LOCALAPPDATA}/stm32cube/bundles/gnu-tools-for-stm32/15.3.1+st.1/arm-none-eabi/include"
+    ]
+}

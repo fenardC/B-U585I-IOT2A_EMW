@@ -24,12 +24,61 @@ CRTP, DMA, EMW, FreeRTOS, LwIP, RAII, SSE, SPI, STM32, TCP, UDP, Wi-Fi
 
 ## Software
 
-**C++**, **STM32CubeIDE**, **Cmake**, **Ninja**, **Visual Studio Code**
+**C++**, **STM32 for VS Code**, **STM32CubeIDE**, **CMake**, **Ninja**
+**Visual Studio Code**
 
 **Windows**, **Cygwin**, **Linux**, **VirtualBox**
 
 
 # Check development environment
+
+## STM32 for VS Code tool migration
+
+Use the STM32 for VS Code Cube wrapper and bundles. Keep paths relative to the
+home directory for maintainer `fenardC`:
+
+- CMake: `cube cmake`
+- Ninja: `cube ninja`
+- ARM GNU GCC: `gnu-tools-for-stm32`
+- Bundle root: `$CUBE_BUNDLE_ROOT`
+
+The recommended development toolchain is provided by the STM32 for VS Code extension:
+
+- CMake is installed and managed by the STM32 Cube bundle manager.
+- Ninja is installed and managed by the STM32 Cube bundle manager.
+- ARM GNU GCC is also managed as an STM32 Cube toolchain bundle.
+- Build and static-analysis scripts should resolve tools from
+  `AppData/Local/stm32cube/bundles` rather than from a standalone
+  installation.
+
+The STM32CubeIDE 1.19 installation remains supported for legacy projects,
+debugging, flashing, and IDE-based builds. Its standalone CMake, Ninja, and
+ARM GNU GCC tools are retained as a compatibility fallback, but are no longer
+the primary VS Code toolchain.
+
+When running `cmake_build_all.sh`, the script prepares the STM32 for VS Code
+bundle environment before invoking CMake:
+
+```shell
+    $ ./cmake_build_all.sh
+    $ ./cmake_build_all.sh -a
+```
+
+The complete workflow is intended to work from Cygwin Bash and Linux Bash:
+
+- Cygwin Bash uses the STM32 VS Code CMake and Ninja bundles, with ARM GCC
+  resolved from the STM32 toolchain bundle environment.
+- Linux Bash uses the STM32 VS Code Cube bundle locations under
+  `~/.local/share/stm32cube/bundles`, when those bundles are installed.
+- Firmware and UART validation can be launched from Windows Command Prompt
+  with the native Python interpreter.
+
+Windows Command Prompt examples:
+
+```bat
+    cd /d C:\Users\fenardC\DEVs\B-U585I-IOT2A_EMW\tests
+    python uart_tester.py
+```
 
 ## Tools for Windows and Cygwin as shell only
 

@@ -52,14 +52,14 @@ EmwApiBase::Status EmwApiEmwBypass::setByPass(const std::int32_t enable,
 
   command.bypassSetParams.mode = enable;
   if ((netlinkInputCallback != nullptr) && (enable == 1)) {
-    this->callbacks.netlinkInputCallback = netlinkInputCallback;
+    this->::EmwApiCore::callbacks.netlinkInputCallback = netlinkInputCallback;
   }
   else {
-    this->callbacks.netlinkInputCallback = nullptr;
+    this->::EmwApiCore::callbacks.netlinkInputCallback = nullptr;
   }
-  if (EmwCoreIpc::Request(*this, BYTES_REF_CAST(&command), sizeof(command),
-                          BYTES_REF_CAST(&response), response_size,
-                          EmwCoreIpc::EMW_CMD_TIMEOUT) == EmwCoreIpc::eSUCCESS) {
+  if (this->::EmwCoreIpc::request(BYTES_REF_CAST(&command), sizeof(command),
+                                  BYTES_REF_CAST(&response), response_size,
+                                  EmwCoreIpc::EMW_CMD_TIMEOUT) == EmwCoreIpc::eSUCCESS) {
     if (response.status == 0) {
       status = EmwApiBase::eEMW_STATUS_OK;
     }
@@ -101,9 +101,9 @@ EmwApiBase::Status EmwApiEmwBypass::output(std::uint8_t *const dataPtr, std::uin
       command_ptr->bypassOutParams.idx = interface;
       command_ptr->bypassOutParams.dataLength = dataLength;
 
-      if (EmwCoreIpc::Request(*this, BYTES_REF_CAST(command_ptr), command_size,
-                              BYTES_REF_CAST(&response), response_size,
-                              EmwCoreIpc::EMW_CMD_TIMEOUT) == EmwCoreIpc::eSUCCESS) {
+      if (this->::EmwCoreIpc::request(BYTES_REF_CAST(command_ptr), command_size,
+                                      BYTES_REF_CAST(&response), response_size,
+                                      EmwCoreIpc::EMW_CMD_TIMEOUT) == EmwCoreIpc::eSUCCESS) {
         if (response.status == 0) {
           status = EmwApiBase::eEMW_STATUS_OK;
         }

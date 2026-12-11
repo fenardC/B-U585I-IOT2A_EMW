@@ -19,8 +19,6 @@
 #include "emw_conf.hpp"
 #include "EmwApiCore.hpp"
 #include "EmwAddress.hpp"
-#include "EmwCoreIpc.hpp"
-#include "EmwNetworkStack.hpp"
 #include "EmwRtalInterface.hpp"
 #include <cinttypes>
 #include <cstring>
@@ -76,8 +74,9 @@ void EmwApiCore::GetStatistics(void) noexcept
 }
 
 EmwApiCore::EmwApiCore() noexcept
-  : systemInformations()
+  : EmwCoreIpc()
   , callbacks()
+  , systemInformations()
   , stationSettings()
   , timeoutInMsForIPC(10000U)
   , softAccessPointSettings()
@@ -93,7 +92,7 @@ EmwApiCore::~EmwApiCore(void) noexcept
   DEBUG_API_LOG("\n EmwApiCore::~EmwApiCore()<%p\n\n", static_cast<const void*>(this))
 }
 
-EmwApiBase::Status EmwApiCore::checkNotified(std::uint32_t timeoutInMs) const noexcept
+EmwApiBase::Status EmwApiCore::checkNotified(std::uint32_t timeoutInMs) noexcept
 {
   DEBUG_API_LOG(" EmwApiCore::checkNotified()>\n")
 
@@ -147,9 +146,9 @@ EmwApiBase::Status EmwApiCore::connect(const char (&ssidString)[33], const char 
       STRING_COPY_TO_ARRAY_CHAR(command.connectParams.ip.dnsAddress, ipAttributes.dnsAddress);
     }
 
-    if (EmwCoreIpc::Request(*this, BYTES_REF_CAST(&command), sizeof(command),
-                            BYTES_REF_CAST(&response), response_size,
-                            EmwCoreIpc::EMW_CMD_TIMEOUT) == EmwCoreIpc::eSUCCESS) {
+    if (this->::EmwCoreIpc::request(BYTES_REF_CAST(&command), sizeof(command),
+                                    BYTES_REF_CAST(&response), response_size,
+                                    EmwCoreIpc::EMW_CMD_TIMEOUT) == EmwCoreIpc::eSUCCESS) {
       if (response.status == 0) {
         status = EmwApiBase::eEMW_STATUS_OK;
       }
@@ -162,7 +161,7 @@ EmwApiBase::Status EmwApiCore::connect(const char (&ssidString)[33], const char 
 
 EmwApiBase::Status EmwApiCore::connectAdvance(const char (&ssidString)[33], const char (&passwordString)[65],
     const EmwApiBase::ConnectAttributes_t &attributes,
-    const EmwApiBase::IpAttributes_t &ipAttributes) const noexcept
+    const EmwApiBase::IpAttributes_t &ipAttributes) noexcept
 {
   EmwApiBase::Status status = EmwApiBase::eEMW_STATUS_ERROR;
   const std::size_t ssid_string_length = std::strlen(ssidString);
@@ -197,9 +196,9 @@ EmwApiBase::Status EmwApiCore::connectAdvance(const char (&ssidString)[33], cons
       command.connectParams.useIp = 1U;
       command.connectParams.ip = ipAttributes;
     }
-    if (EmwCoreIpc::Request(*this, BYTES_REF_CAST(&command), sizeof(command),
-                            BYTES_REF_CAST(&response), response_size,
-                            EmwCoreIpc::EMW_CMD_TIMEOUT) == EmwCoreIpc::eSUCCESS) {
+    if (this->::EmwCoreIpc::request(BYTES_REF_CAST(&command), sizeof(command),
+                                    BYTES_REF_CAST(&response), response_size,
+                                    EmwCoreIpc::EMW_CMD_TIMEOUT) == EmwCoreIpc::eSUCCESS) {
       if (response.status == 0) {
         status = EmwApiBase::eEMW_STATUS_OK;
       }
@@ -212,7 +211,7 @@ EmwApiBase::Status EmwApiCore::connectAdvance(const char (&ssidString)[33], cons
 
 EmwApiBase::Status EmwApiCore::connectEAP(const char (&ssidString)[33], const char (&identityString)[33],
     const char (&passwordString)[65], const EmwApiBase::EapAttributes_t &eapAttributes,
-    const EmwApiBase::IpAttributes_t &ipAttributes) const noexcept
+    const EmwApiBase::IpAttributes_t &ipAttributes) noexcept
 {
   EmwApiBase::Status status = EmwApiBase::eEMW_STATUS_ERROR;
   const std::size_t ssid_string_length = std::strlen(ssidString);
@@ -286,9 +285,9 @@ EmwApiBase::Status EmwApiCore::connectEAP(const char (&ssidString)[33], const ch
         command.eapConnectParams.ipUsed = 1U;
       }
       status = EmwApiBase::eEMW_STATUS_ERROR;
-      if (EmwCoreIpc::Request(*this, BYTES_REF_CAST(&command), sizeof(command),
-                              BYTES_REF_CAST(&response), response_size,
-                              EmwCoreIpc::EMW_CMD_TIMEOUT) == EmwCoreIpc::eSUCCESS) {
+      if (this->::EmwCoreIpc::request(BYTES_REF_CAST(&command), sizeof(command),
+                                      BYTES_REF_CAST(&response), response_size,
+                                      EmwCoreIpc::EMW_CMD_TIMEOUT) == EmwCoreIpc::eSUCCESS) {
         if (response.status == 0) {
           status = EmwApiBase::eEMW_STATUS_OK;
         }
@@ -300,7 +299,7 @@ EmwApiBase::Status EmwApiCore::connectEAP(const char (&ssidString)[33], const ch
   return status;
 }
 
-EmwApiBase::Status EmwApiCore::connectWPS(void) const noexcept
+EmwApiBase::Status EmwApiCore::connectWPS(void) noexcept
 {
   EmwApiBase::Status status = EmwApiBase::eEMW_STATUS_ERROR;
   EmwCoreIpc::IpcNoParams_t command(EmwCoreIpc::eWIFI_WPS_CONNECT_CMD);
@@ -309,9 +308,9 @@ EmwApiBase::Status EmwApiCore::connectWPS(void) const noexcept
 
   DEBUG_API_LOG("\n EmwApiCore::connectWPS()>\n")
 
-  if (EmwCoreIpc::Request(*this, BYTES_REF_CAST(&command), sizeof(command),
-                          BYTES_REF_CAST(&response), response_size,
-                          15000U) == EmwCoreIpc::eSUCCESS) {
+  if (this->::EmwCoreIpc::request(BYTES_REF_CAST(&command), sizeof(command),
+                                  BYTES_REF_CAST(&response), response_size,
+                                  15000U) == EmwCoreIpc::eSUCCESS) {
     if (response.status == 0) {
       status = EmwApiBase::eEMW_STATUS_OK;
     }
@@ -321,7 +320,7 @@ EmwApiBase::Status EmwApiCore::connectWPS(void) const noexcept
   return status;
 }
 
-EmwApiBase::Status EmwApiCore::disconnect(void) const noexcept
+EmwApiBase::Status EmwApiCore::disconnect(void) noexcept
 {
   EmwApiBase::Status status = EmwApiBase::eEMW_STATUS_ERROR;
   EmwCoreIpc::IpcNoParams_t command(EmwCoreIpc::eWIFI_DISCONNECT_CMD);
@@ -330,9 +329,9 @@ EmwApiBase::Status EmwApiCore::disconnect(void) const noexcept
 
   DEBUG_API_LOG("\n EmwApiCore::disconnect()>\n")
 
-  if (EmwCoreIpc::Request(*this, BYTES_REF_CAST(&command), sizeof(command),
-                          BYTES_REF_CAST(&response), response_size,
-                          15000U) == EmwCoreIpc::eSUCCESS) {
+  if (this->::EmwCoreIpc::request(BYTES_REF_CAST(&command), sizeof(command),
+                                  BYTES_REF_CAST(&response), response_size,
+                                  15000U) == EmwCoreIpc::eSUCCESS) {
     if (response.status == 0) {
       status = EmwApiBase::eEMW_STATUS_OK;
     }
@@ -353,9 +352,9 @@ EmwApiBase::Status EmwApiCore::getIPAddress(std::uint8_t (&ipAddressBytes)[4],
 
   DEBUG_API_LOG("\n EmwApiCore::getIPAddress()>\n");
 
-  if (EmwCoreIpc::Request(*this, BYTES_REF_CAST(&command), sizeof(command),
-                          BYTES_REF_CAST(&response), response_size,
-                          EmwApiCore::GET_IP_ADDRESS_TIMEOUT) == EmwCoreIpc::eSUCCESS) {
+  if (this->::EmwCoreIpc::request(BYTES_REF_CAST(&command), sizeof(command),
+                                  BYTES_REF_CAST(&response), response_size,
+                                  EmwApiCore::GET_IP_ADDRESS_TIMEOUT) == EmwCoreIpc::eSUCCESS) {
     if (response.status == 0) {
       {
         EmwAddress::IpAddr_t ip;
@@ -403,12 +402,13 @@ EmwApiBase::Status EmwApiCore::getIP6Address(std::uint8_t (&ip6AddressBytes)[16]
     EmwCoreIpc::WiFiGetIp6AddrResponseParams_t response;
     std::uint16_t response_size = sizeof(response);
 
-    if (EmwCoreIpc::Request(*this, BYTES_REF_CAST(&command), sizeof(command),
-                            BYTES_REF_CAST(&response), response_size,
-                            EmwApiCore::GET_IP_ADDRESS_TIMEOUT) == EmwCoreIpc::eSUCCESS) {
+    if (this->EmwCoreIpc::request(BYTES_REF_CAST(&command), sizeof(command),
+                                  BYTES_REF_CAST(&response), response_size,
+                                  EmwApiCore::GET_IP_ADDRESS_TIMEOUT) == EmwCoreIpc::eSUCCESS) {
       if (response.status == 0) {
         static_cast<void>(std::memcpy(this->stationSettings.ipv6Address[addressSlot], response.ip6,
-                                      sizeof(this->stationSettings.ipv6Address[addressSlot]))); /* size of an array of 16 bytes. */
+                                      sizeof(this->stationSettings.ipv6Address[addressSlot]))); /* size of an
+                                        array of 16 bytes. */
         static_cast<void>(std::memcpy(ip6AddressBytes, response.ip6, sizeof(response.ip6)));
         status = EmwApiBase::eEMW_STATUS_OK;
       }
@@ -419,7 +419,7 @@ EmwApiBase::Status EmwApiCore::getIP6Address(std::uint8_t (&ip6AddressBytes)[16]
   return status;
 }
 
-int32_t EmwApiCore::getIP6AddressState(std::uint8_t addressSlot, EmwApiBase::EmwInterface interface) const noexcept
+int32_t EmwApiCore::getIP6AddressState(std::uint8_t addressSlot, EmwApiBase::EmwInterface interface) noexcept
 {
   std::int32_t state = -1;
   EmwCoreIpc::IpcAddressSlotInterfaceParams_t command;
@@ -431,9 +431,9 @@ int32_t EmwApiCore::getIP6AddressState(std::uint8_t addressSlot, EmwApiBase::Emw
   command.addressSlotInterfaceNum.addressSlot = addressSlot;
   command.addressSlotInterfaceNum.interfaceNum = ToIpcInterface(interface);
 
-  if (EmwCoreIpc::Request(*this, BYTES_REF_CAST(&command), sizeof(command),
-                          BYTES_REF_CAST(&response), response_size,
-                          EmwCoreIpc::EMW_CMD_TIMEOUT) == EmwCoreIpc::eSUCCESS) {
+  if (this->::EmwCoreIpc::request(BYTES_REF_CAST(&command), sizeof(command),
+                                  BYTES_REF_CAST(&response), response_size,
+                                  EmwCoreIpc::EMW_CMD_TIMEOUT) == EmwCoreIpc::eSUCCESS) {
     state = static_cast<std::int32_t>(response.state);
   }
   DEBUG_API_LOG(" EmwApiCore::getIP6AddressState()< %" PRIi32 "\n\n", state)
@@ -463,10 +463,10 @@ EmwApiBase::Status EmwApiCore::getSoftApMacAddress(EmwApiCore::MacAddress_t &mac
 
   DEBUG_API_LOG("\nEmwApiCore::getSoftApMacAddress()>\n")
 
-  if (EmwCoreIpc::Request(*this, BYTES_REF_CAST(&command), sizeof(command),
-                          BYTES_REF_CAST(&this->systemInformations.mac48bitsSoftAp[0]),
-                          response_size,
-                          EMW_CMD_TIMEOUT) == EmwCoreIpc::eSUCCESS) {
+  if (this->::EmwCoreIpc::request(BYTES_REF_CAST(&command), sizeof(command),
+                                  BYTES_REF_CAST(&this->systemInformations.mac48bitsSoftAp[0]),
+                                  response_size,
+                                  EMW_CMD_TIMEOUT) == EmwCoreIpc::eSUCCESS) {
     static_cast<void>(std::memcpy(mac.bytes, &this->systemInformations.mac48bitsSoftAp[0],
                                   sizeof(mac.bytes)));
     status = EmwApiBase::eEMW_STATUS_OK;
@@ -475,7 +475,7 @@ EmwApiBase::Status EmwApiCore::getSoftApMacAddress(EmwApiCore::MacAddress_t &mac
   return status;
 }
 
-EmwApiBase::Status EmwApiCore::getVersion(char (&version)[25], const std::uint32_t versionSize) const noexcept
+EmwApiBase::Status EmwApiCore::getVersion(char (&version)[25], const std::uint32_t versionSize) noexcept
 {
   EmwApiBase::Status status = EmwApiBase::eEMW_STATUS_ERROR;
 
@@ -485,9 +485,9 @@ EmwApiBase::Status EmwApiCore::getVersion(char (&version)[25], const std::uint32
     std::uint16_t response_size = sizeof(firmware_revision);
 
     VOID_MEMSET_ARRAY(firmware_revision, 0);
-    if (EmwCoreIpc::Request(*this, BYTES_REF_CAST(&command), sizeof(command),
-                            BYTES_REF_CAST(&firmware_revision[0]), response_size,
-                            EmwCoreIpc::EMW_CMD_TIMEOUT) == EmwCoreIpc::eSUCCESS) {
+    if (this->::EmwCoreIpc::request(BYTES_REF_CAST(&command), sizeof(command),
+                                    BYTES_REF_CAST(&firmware_revision[0]), response_size,
+                                    EmwCoreIpc::EMW_CMD_TIMEOUT) == EmwCoreIpc::eSUCCESS) {
       const std::size_t copy_size = (versionSize < sizeof(firmware_revision))
                                     ? versionSize : sizeof(firmware_revision);
       static_cast<void>(std::memcpy(version, &firmware_revision[0], copy_size));
@@ -548,14 +548,15 @@ EmwApiBase::Status EmwApiCore::initialize(void) noexcept
     EmwCoreIpc::IpcNoParams_t command(EmwCoreIpc::eSYS_VERSION_CMD);
     std::uint16_t response_size = sizeof(this->systemInformations.firmwareRevision);
 
-    if (EmwCoreIpc::Request(*this, BYTES_REF_CAST(&command), sizeof(command),
-                            BYTES_REF_CAST(&this->systemInformations.firmwareRevision[0]),
-                            response_size,
-                            EmwCoreIpc::EMW_CMD_TIMEOUT) == EmwCoreIpc::eSUCCESS) {
+    if (this->::EmwCoreIpc::request(BYTES_REF_CAST(&command), sizeof(command),
+                                    BYTES_REF_CAST(&this->systemInformations.firmwareRevision[0]),
+                                    response_size,
+                                    EmwCoreIpc::EMW_CMD_TIMEOUT) == EmwCoreIpc::eSUCCESS) {
       {
         const char firmware_revision_required_string[] = "V2.3.4";
         const bool out_of_date = (std::strncmp(firmware_revision_required_string,
-                                               static_cast<const char *>(this->systemInformations.firmwareRevision),
+                                               static_cast<const char
+                                               *>(this->systemInformations.firmwareRevision),
                                                sizeof(firmware_revision_required_string)) > 0);
         if (out_of_date) {
           DRIVER_ERROR_VERBOSE("ERROR: The Wi-Fi firmware is out of date\n")
@@ -571,10 +572,10 @@ EmwApiBase::Status EmwApiCore::initialize(void) noexcept
     EmwCoreIpc::IpcNoParams_t command(EmwCoreIpc::eWIFI_GET_MAC_CMD);
     std::uint16_t response_size = sizeof(this->systemInformations.mac48bitsStation);
 
-    if (EmwCoreIpc::Request(*this, BYTES_REF_CAST(&command), sizeof(command),
-                            BYTES_REF_CAST(&this->systemInformations.mac48bitsStation[0]),
-                            response_size,
-                            EmwCoreIpc::EMW_CMD_TIMEOUT) == EmwCoreIpc::eSUCCESS) {
+    if (this->::EmwCoreIpc::request(BYTES_REF_CAST(&command), sizeof(command),
+                                    BYTES_REF_CAST(&this->systemInformations.mac48bitsStation[0]),
+                                    response_size,
+                                    EmwCoreIpc::EMW_CMD_TIMEOUT) == EmwCoreIpc::eSUCCESS) {
       status = EmwApiBase::eEMW_STATUS_OK;
     }
     else {
@@ -594,9 +595,9 @@ std::int8_t EmwApiCore::isConnected(void) noexcept
 
   DEBUG_API_LOG("\n EmwApiCore::isConnected()>\n")
 
-  if (EmwCoreIpc::Request(*this, BYTES_REF_CAST(&command), sizeof(command),
-                          BYTES_REF_CAST(&response), response_size,
-                          EmwCoreIpc::EMW_CMD_TIMEOUT) == EmwCoreIpc::eSUCCESS) {
+  if (this->::EmwCoreIpc::request(BYTES_REF_CAST(&command), sizeof(command),
+                                  BYTES_REF_CAST(&response), response_size,
+                                  EmwCoreIpc::EMW_CMD_TIMEOUT) == EmwCoreIpc::eSUCCESS) {
     if (response.status == 0) {
       this->stationSettings.isConnected = static_cast<std::int8_t>(response.info.isConnected);
       if (this->stationSettings.isConnected > 0) {
@@ -630,7 +631,7 @@ EmwApiCore::registerStatusCallback(const EmwApiBase::WiFiStatusCallback_t status
   return status;
 }
 
-EmwApiBase::Status EmwApiCore::resetHardware(void) const noexcept
+EmwApiBase::Status EmwApiCore::resetHardware(void) noexcept
 {
   EmwApiBase::Status status = EmwApiBase::eEMW_STATUS_OK;
 
@@ -658,7 +659,7 @@ EmwApiBase::Status EmwApiCore::resetHardware(void) const noexcept
   return status;
 }
 
-EmwApiBase::Status EmwApiCore::resetModule(void) const noexcept
+EmwApiBase::Status EmwApiCore::resetModule(void) noexcept
 {
   EmwApiBase::Status status = EmwApiBase::eEMW_STATUS_ERROR;
   EmwCoreIpc::IpcNoParams_t command(EmwCoreIpc::eSYS_REBOOT_CMD);
@@ -667,25 +668,25 @@ EmwApiBase::Status EmwApiCore::resetModule(void) const noexcept
 
   DEBUG_API_LOG("\n[%" PRIu32 "] EmwApiCore::resetModule()>\n", HAL_GetTick())
 
-  if (EmwCoreIpc::Request(*this, BYTES_REF_CAST(&command), sizeof(command),
-                          BYTES_REF_CAST(&response), response_size,
-                          EmwCoreIpc::EMW_CMD_TIMEOUT) == EmwCoreIpc::eSUCCESS) {
+  if (this->::EmwCoreIpc::request(BYTES_REF_CAST(&command), sizeof(command),
+                                  BYTES_REF_CAST(&response), response_size,
+                                  EmwCoreIpc::EMW_CMD_TIMEOUT) == EmwCoreIpc::eSUCCESS) {
     status = EmwApiBase::eEMW_STATUS_OK;
   }
   DEBUG_API_LOG(" EmwApiCore::resetModule()< %" PRIi32 "\n\n", static_cast<std::int32_t>(status))
   return status;
 }
 
-EmwApiBase::Status EmwApiCore::resetToFactoryDefault(void) const noexcept
+EmwApiBase::Status EmwApiCore::resetToFactoryDefault(void) noexcept
 {
   EmwApiBase::Status status = EmwApiBase::eEMW_STATUS_ERROR;
   EmwCoreIpc::IpcNoParams_t command(EmwCoreIpc::eSYS_RESET_CMD);
   EmwCoreIpc::SysCommonResponseParams_t response;
   std::uint16_t response_size = sizeof(response);
 
-  if (EmwCoreIpc::Request(*this, BYTES_REF_CAST(&command), sizeof(command),
-                          BYTES_REF_CAST(&response), response_size,
-                          EmwCoreIpc::EMW_CMD_TIMEOUT) == EmwCoreIpc::eSUCCESS) {
+  if (this->::EmwCoreIpc::request(BYTES_REF_CAST(&command), sizeof(command),
+                                  BYTES_REF_CAST(&response), response_size,
+                                  EmwCoreIpc::EMW_CMD_TIMEOUT) == EmwCoreIpc::eSUCCESS) {
     status = EmwApiBase::eEMW_STATUS_OK;
   }
   DEBUG_API_LOG(" EmwApiCore::resetToFactoryDefault()< %" PRIi32 "\n\n", static_cast<std::int32_t>(status))
@@ -715,8 +716,8 @@ EmwApiBase::Status EmwApiCore::scan(const EmwApiBase::ScanMode scanMode,
     else {
       STRING_COPY_TO_ARRAY_INT8(command.scanParams.ssid, "");
     }
-    if (EmwCoreIpc::Request(*this, BYTES_REF_CAST(&command), sizeof(command),
-                            BYTES_REF_CAST(&this->lastScanResults), scan_results_size,
+    if (this->::EmwCoreIpc::request(BYTES_REF_CAST(&command), sizeof(command),
+                                    BYTES_REF_CAST(&this->lastScanResults), scan_results_size,
                                     EmwApiCore::SCAN_TIMEOUT_IN_MS) == EmwCoreIpc::eSUCCESS) {
       status = EmwApiBase::eEMW_STATUS_OK;
     }
@@ -738,7 +739,7 @@ EmwApiBase::Status EmwApiCore::setTimeout(std::uint32_t timeoutInMs) noexcept
   return status;
 }
 
-EmwApiBase::Status EmwApiCore::startSoftAp(const EmwApiBase::SoftApSettings_t &accessPointSettings) const noexcept
+EmwApiBase::Status EmwApiCore::startSoftAp(const EmwApiBase::SoftApSettings_t &accessPointSettings) noexcept
 {
   EmwApiBase::Status status = EmwApiBase::eEMW_STATUS_ERROR;
   EmwCoreIpc::IpcWiFiSoftApStartParams_t command;
@@ -759,9 +760,9 @@ EmwApiBase::Status EmwApiCore::startSoftAp(const EmwApiBase::SoftApSettings_t &a
   STRING_COPY_TO_ARRAY_CHAR(command.softApStartParams.ip.dnsAddress,
                             accessPointSettings.ip.dnsAddress);
 
-  if (EmwCoreIpc::Request(*this, BYTES_REF_CAST(&command), sizeof(command),
-                          BYTES_REF_CAST(&response), response_size,
-                          3000U) == EmwCoreIpc::eSUCCESS) {
+  if (this->::EmwCoreIpc::request(BYTES_REF_CAST(&command), sizeof(command),
+                                  BYTES_REF_CAST(&response), response_size,
+                                  3000U) == EmwCoreIpc::eSUCCESS) {
     if (response.status == 0) {
       status = EmwApiBase::eEMW_STATUS_OK;
     }
@@ -770,16 +771,16 @@ EmwApiBase::Status EmwApiCore::startSoftAp(const EmwApiBase::SoftApSettings_t &a
   return status;
 }
 
-EmwApiBase::Status EmwApiCore::stopSoftAp(void) const noexcept
+EmwApiBase::Status EmwApiCore::stopSoftAp(void) noexcept
 {
   EmwApiBase::Status status = EmwApiBase::eEMW_STATUS_ERROR;
   EmwCoreIpc::IpcNoParams_t command(EmwCoreIpc::eWIFI_SOFTAP_STOP_CMD);
   EmwCoreIpc::SysCommonResponseParams_t response;
   std::uint16_t response_size = sizeof(response);
 
-  if (EmwCoreIpc::Request(*this, BYTES_REF_CAST(&command), sizeof(command),
-                          BYTES_REF_CAST(&response), response_size,
-                          EmwCoreIpc::EMW_CMD_TIMEOUT) == EmwCoreIpc::eSUCCESS) {
+  if (this->::EmwCoreIpc::request(BYTES_REF_CAST(&command), sizeof(command),
+                                  BYTES_REF_CAST(&response), response_size,
+                                  EmwCoreIpc::EMW_CMD_TIMEOUT) == EmwCoreIpc::eSUCCESS) {
     if (response.status == 0) {
       status = EmwApiBase::eEMW_STATUS_OK;
     }
@@ -788,16 +789,16 @@ EmwApiBase::Status EmwApiCore::stopSoftAp(void) const noexcept
   return status;
 }
 
-EmwApiBase::Status EmwApiCore::stopWPS(void) const noexcept
+EmwApiBase::Status EmwApiCore::stopWPS(void) noexcept
 {
   EmwApiBase::Status status = EmwApiBase::eEMW_STATUS_ERROR;
   EmwCoreIpc::IpcNoParams_t command(EmwCoreIpc::eWIFI_WPS_STOP_CMD);
   EmwCoreIpc::SysCommonResponseParams_t response;
   std::uint16_t response_size = sizeof(response);
 
-  if (EmwCoreIpc::Request(*this, BYTES_REF_CAST(&command), sizeof(command),
-                          BYTES_REF_CAST(&response), response_size,
-                          EmwCoreIpc::EMW_CMD_TIMEOUT) == EmwCoreIpc::eSUCCESS) {
+  if (this->::EmwCoreIpc::request(BYTES_REF_CAST(&command), sizeof(command),
+                                  BYTES_REF_CAST(&response), response_size,
+                                  EmwCoreIpc::EMW_CMD_TIMEOUT) == EmwCoreIpc::eSUCCESS) {
     if (response.status == 0) {
       status = EmwApiBase::eEMW_STATUS_OK;
     }
@@ -823,33 +824,39 @@ EmwApiBase::Status EmwApiCore::unRegisterStatusCallback(EmwApiBase::EmwInterface
 }
 
 EmwApiBase::Status EmwApiCore::setEapCert(const std::uint8_t certificateType,
-    const char *const certificateStringPtr, const std::uint32_t length) const noexcept
+    const char *const certificateStringPtr, const std::uint32_t length) noexcept
 {
   EmwApiBase::Status status = EmwApiBase::eEMW_STATUS_ERROR;
 
-  static_cast<void>(length);
+  if ((certificateStringPtr != nullptr) && (length > 0U)
+      && (certificateType >= EmwCoreIpc::EAP_ROOTCA)
+      && (certificateType < EmwCoreIpc::EAP_CERT_TYPE_MAX)) {
+    const std::size_t command_base_size = sizeof(EmwCoreIpc::IpcWiFiEapSetCertParams_t) - 1U;
 
-  if (certificateStringPtr != nullptr) {
-    const std::size_t certificate_length = std::strlen(certificateStringPtr);
-    const std::uint16_t command_size \
-      = static_cast<std::uint16_t>(sizeof(EmwCoreIpc::IpcWiFiEapSetCertParams_t) + certificate_length); /* len + 1 */
-    std::unique_ptr<EmwCoreIpc::IpcWiFiEapSetCertParams_t, decltype(&EmwRtalInterface::Free)> \
-    command_ptr(static_cast<EmwCoreIpc::IpcWiFiEapSetCertParams_t *> \
-                     (EmwRtalInterface::Malloc(command_size)), &EmwRtalInterface::Free);
-    const EmwCoreIpc::CmdParams_s ipc_params(EmwCoreIpc::eWIFI_EAP_SET_CERT_CMD);
-    EmwCoreIpc::SysCommonResponseParams_t response;
-    uint16_t response_size = sizeof(response);
+    if (length < (2500U - command_base_size)) {
+      const std::uint16_t command_size \
+        = static_cast<std::uint16_t>(command_base_size + length);
+      const std::unique_ptr<EmwCoreIpc::IpcWiFiEapSetCertParams_t, decltype(&EmwRtalInterface::Free)> \
+      command_ptr(static_cast<EmwCoreIpc::IpcWiFiEapSetCertParams_t *> \
+                  (EmwRtalInterface::Malloc(command_size)), &EmwRtalInterface::Free);
 
-    command_ptr->ipcParams = ipc_params;
-    command_ptr->eapSetCertParams.type = certificateType;
-    command_ptr->eapSetCertParams.length = static_cast<std::uint16_t>(certificate_length);
-    static_cast<void>(std::memcpy(command_ptr->eapSetCertParams.cert, certificateStringPtr, certificate_length));
+      if (command_ptr != nullptr) {
+        const EmwCoreIpc::CmdParams_s ipc_params(EmwCoreIpc::eWIFI_EAP_SET_CERT_CMD);
+        EmwCoreIpc::SysCommonResponseParams_t response;
+        uint16_t response_size = sizeof(response);
 
-    if (EmwCoreIpc::Request(*this, BYTES_REF_CAST(command_ptr.get()), command_size,
-                            BYTES_REF_CAST(&response), response_size,
-                            EmwCoreIpc::EMW_CMD_TIMEOUT) == EmwCoreIpc::eSUCCESS) {
-      if (response.status == 0) {
-        status = EmwApiBase::eEMW_STATUS_OK;
+        command_ptr->ipcParams = ipc_params;
+        command_ptr->eapSetCertParams.type = certificateType;
+        command_ptr->eapSetCertParams.length = static_cast<std::uint16_t>(length);
+        static_cast<void>(std::memcpy(command_ptr->eapSetCertParams.cert, certificateStringPtr, length));
+
+        if (this->::EmwCoreIpc::request(BYTES_REF_CAST(command_ptr.get()), command_size,
+                                        BYTES_REF_CAST(&response), response_size,
+                                        EmwCoreIpc::EMW_CMD_TIMEOUT) == EmwCoreIpc::eSUCCESS) {
+          if (response.status == 0) {
+            status = EmwApiBase::eEMW_STATUS_OK;
+          }
+        }
       }
     }
   }
@@ -868,9 +875,9 @@ std::int32_t EmwApiCore::stationPowerSave(std::int32_t onOff) noexcept
     const EmwCoreIpc::CmdParams_s ipc_params(EmwCoreIpc::eWIFI_PS_ON_CMD);
     command.ipcParams = ipc_params;
   }
-  if (EmwCoreIpc::Request(*this, BYTES_REF_CAST(&command), sizeof(command),
-                          BYTES_REF_CAST(&response), response_size,
-                          EmwCoreIpc::EMW_CMD_TIMEOUT) == EmwCoreIpc::eSUCCESS) {
+  if (this->::EmwCoreIpc::request(BYTES_REF_CAST(&command), sizeof(command),
+                                  BYTES_REF_CAST(&response), response_size,
+                                  EmwCoreIpc::EMW_CMD_TIMEOUT) == EmwCoreIpc::eSUCCESS) {
     if (response.status == 0) {
       status = 0;
     }
@@ -880,11 +887,11 @@ std::int32_t EmwApiCore::stationPowerSave(std::int32_t onOff) noexcept
 }
 
 EmwApiBase::Status EmwApiCore::testIpcEcho(std::uint8_t (&dataIn)[], std::uint16_t dataInLength,
-    std::uint8_t (&dataOut)[], std::uint16_t &dataOutLength) const noexcept
+    std::uint8_t (&dataOut)[], std::uint16_t &dataOutLength) noexcept
 {
   EmwApiBase::Status status;
 
-  if (EmwCoreIpc::testEcho(*this, dataIn, dataInLength, dataOut, dataOutLength) == EmwCoreIpc::eSUCCESS) {
+  if (this->::EmwCoreIpc::testEcho(dataIn, dataInLength, dataOut, dataOutLength) == EmwCoreIpc::eSUCCESS) {
     status = EmwApiBase::eEMW_STATUS_OK;
   }
   else {
@@ -935,7 +942,7 @@ void EmwApiCore::ReceiveThreadFunction(EmwRtalInterface::ThreadFunctionArgument_
 
   EmwApiCore::ReceiveThreadQuitFlag = false;
   while (!EmwApiCore::ReceiveThreadQuitFlag) {
-    EmwCoreIpc::Poll(nullptr, THIS, 500U);
+    EmwCoreIpc::Poll(static_cast<::EmwCoreIpc*>(THIS), nullptr, 500U);
   }
   EmwApiCore::ReceiveThreadQuitFlag = false;
   EmwRtalInterface::ExitThread();
@@ -945,6 +952,52 @@ void EmwApiCore::ReceiveThreadFunction(EmwRtalInterface::ThreadFunctionArgument_
 void EmwApiCore::processEvent(EmwNetworkStack::Buffer_t *const networkBufferPtr,
                               const std::uint16_t apiId) noexcept
 {
+  if (networkBufferPtr == nullptr) {
+    DRIVER_ERROR_VERBOSE("IPC event without buffer!\n")
+    return;
+  }
+
+  std::uint32_t buffer_payload_size = 0U;
+  std::uint8_t *const buffer_payload_ptr \
+    = EmwNetworkStack::GetBufferPayload(networkBufferPtr, buffer_payload_size);
+  const std::size_t ipc_header_size = sizeof(EmwCoreIpc::CmdParams_t);
+
+#if defined(EMW_NETWORK_BYPASS_MODE)
+  if (apiId == EmwCoreIpc::eWIFI_BYPASS_INPUT_EVENT) {
+    if ((buffer_payload_ptr == nullptr)
+        || (buffer_payload_size < (ipc_header_size + sizeof(EmwCoreIpc::WiFiBypassInParams_t)))) {
+      DRIVER_ERROR_VERBOSE("IPC bypass event payload too short!\n")
+      EmwNetworkStack::FreeBuffer(networkBufferPtr);
+      return;
+    }
+
+    const EmwCoreIpc::WiFiBypassInParams_t *const parameters_ptr \
+      = reinterpret_cast<const EmwCoreIpc::WiFiBypassInParams_t *>(buffer_payload_ptr + ipc_header_size);
+    const std::size_t available_data_size \
+      = buffer_payload_size - ipc_header_size - sizeof(EmwCoreIpc::WiFiBypassInParams_t);
+    if (parameters_ptr->totalLength > available_data_size) {
+      DRIVER_ERROR_VERBOSE("IPC bypass event length invalid!\n")
+      EmwNetworkStack::FreeBuffer(networkBufferPtr);
+      return;
+    }
+  }
+#endif /* EMW_NETWORK_BYPASS_MODE */
+
+  if (buffer_payload_ptr == nullptr || buffer_payload_size < ipc_header_size) {
+    DRIVER_ERROR_VERBOSE("IPC event header too short!\n")
+    EmwNetworkStack::FreeBuffer(networkBufferPtr);
+    return;
+  }
+
+  if (((apiId == EmwCoreIpc::eWIFI_STATUS_EVENT)
+       && (buffer_payload_size - ipc_header_size < sizeof(EmwApiBase::WiFiStatus_t)))
+      || ((apiId == EmwCoreIpc::eSYS_FOTA_STATUS_EVENT)
+          && (buffer_payload_size - ipc_header_size < sizeof(EmwApiBase::FotaStatus)))) {
+    DRIVER_ERROR_VERBOSE("IPC event payload too short!\n")
+    EmwNetworkStack::FreeBuffer(networkBufferPtr);
+    return;
+  }
+
   struct Entry_s {
     std::uint16_t eventId;
     EventCallback_t callback;
